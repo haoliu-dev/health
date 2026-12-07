@@ -149,8 +149,8 @@ body.touch .foot{flex:none;padding:6px 12px;gap:8px 14px;font-size:12.5px}
 <div id="menu">
   <div class="sub" style="margin-bottom:6px"><a href="../../index.html">← 工具列表</a></div>
   <h1>体态纠正 · 跟练页</h1>
-  <div class="sub tc">把手机或平板立在面前，<b>点一套课程即开始</b>。每个动作先给 8 秒就位时间，然后语音提示计时；做完自动倒计时 10 秒进入下一个。</div>
-  <div class="sub kb">把电脑放在面前，选一套课程后按 <kbd>空格</kbd> 开始。每个动作会自动给 8 秒就位时间，然后语音提示计时，做完按 <kbd>→</kbd> 或 <kbd>Enter</kbd> 进入下一个（计时结束后按 <kbd>空格</kbd> 也可以）。</div>
+  <div class="sub tc">把手机或平板立在面前，<b>点一套课程即开始</b>。每个动作开始前有 20 秒准备时间，同时语音播报动作名称；然后语音提示计时，做完直接进入下一个动作的准备。</div>
+  <div class="sub kb">把电脑放在面前，选一套课程后按 <kbd>空格</kbd> 开始。每个动作开始前有 20 秒准备时间，同时语音播报动作名称，然后语音提示计时，做完自动进入下一个动作的准备（想提前切换可按 <kbd>→</kbd> 或 <kbd>Enter</kbd>）。</div>
   <div class="routines" id="routines"></div>
   <div class="sub" style="margin:2px 0 10px"><button class="sndbtn" id="testSnd">🔊 测试声音</button> <span id="audioState"></span><span class="tc"> · 没声音时：检查音量键、蓝牙耳机，点一下这个按钮再试</span></div>
   <div class="keys tc">
@@ -190,7 +190,7 @@ body.touch .foot{flex:none;padding:6px 12px;gap:8px 14px;font-size:12.5px}
     <div class="figwrap"><div class="figs" id="figs"></div><div class="figdots" id="figdots"></div></div>
     <div class="side">
       <div class="timer">
-        <div class="row1"><div><div class="ph" id="ph">就位</div><div class="info" id="phInfo"></div></div><div class="cd" id="cd">8</div></div>
+        <div class="row1"><div><div class="ph" id="ph">就位</div><div class="info" id="phInfo"></div></div><div class="cd" id="cd">20</div></div>
         <div class="bar"><i id="bar"></i></div>
         <div class="bar2"><i id="bar2"></i></div>
         <div class="st" id="st"></div>
@@ -929,7 +929,7 @@ const ROUTINES = [
   {id:'all', name:'全部动作浏览', freq:'逐个学习动作', desc:'第一次练习建议先浏览一遍，对照图示把每个动作做对，再按课程跟练。',
    list:EX.map(e => e.id)}
 ];
-const PREP = 8, NEXT_DELAY = 10;  // 就位时间；动作完成后自动进入下一个的倒计时
+const PREP = 20;  // 每个动作开始前的准备时间：同时语音播报动作名称。动作完成后不再额外等待，直接进入下一个动作的准备
 function phases(ex) {
   const p = ex.prog, out = [{label:'就位', sec:PREP, info:'按图示摆好起始姿势', kind:'prep'}];
   const sides = p.sides ? ['右侧', '左侧'] : [''];
@@ -951,7 +951,7 @@ function phases(ex) {
       }
     });
   }
-  out.push({label:'完成', sec:NEXT_DELAY, info:'倒计时结束自动进入下一个动作（按空格 / → 立即进入）', kind:'done'});
+  out.push({label:'完成', sec:0, info:'', kind:'done'});  // 只有最后一个动作会停在这里
   return out;
 }
 const exTime = ex => phases(ex).reduce((a, p) => a + p.sec, 0);
@@ -1019,7 +1019,7 @@ function next() {
   if (p.kind === 'done') {
     beep(880, .15); setTimeout(() => beep(1175, .2), 180);
     if (idx >= routine.list.length - 1) { running = false; p.info = TOUCH ? '点屏幕回到目录' : '按空格回到目录'; say('今天的训练完成了'); }
-    else say('完成。10 秒后进入下一个动作');
+    else go(1);  // 直接进入下一个动作的 20 秒准备（播报动作名称）
     return;
   }
   if (p.multi) { if (p.rep) say(String(p.rep)); else beep(p.label.includes('停') ? 990 : 520, .1); }
