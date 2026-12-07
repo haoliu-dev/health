@@ -1,0 +1,66 @@
+# 把总目录和各工具的网页资源发布到 GitHub Pages。
+# 只发布 index.html 与 tools/ 下的网页资源（html、md、js、webmanifest、图片）；
+# input/、output/ 以及各工具的 scripts/、voice/（生成用的源文件）都不发布。
+name: Deploy tools to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect tool pages into _site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/
+          find tools -type f \( -name '*.html' -o -name '*.md' -o -name '*.js' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.svg' -o -name '*.ico' \) \
+            -not -path '*/scripts/*' -not -path '*/voice/*' -print0 | while IFS= read -r -d '' f; do
+            mkdir -p "_site/$(dirname "$f")"
+            cp "$f" "_site/$f"
+          done
+          echo "Published files:"; find _site -type f | sort
+
+      - name: Check homepage links resolve
+        run: |
+          set -euo pipefail
+          missing=0
+          for href in $(grep -oE "href: '[^']+'" index.html | sed -E "s/href: '([^']+)'/\1/"); do
+            case "$href" in http*|/*) continue ;; esac
+            [ -f "_site/$href" ] || { echo "Missing: $href"; missing=1; }
+          done
+          # 每个工具页面都必须有返回总目录的链接
+          for f in tools/*/index.html; do
+            [ -e "$f" ] || continue
+            grep -q 'href="../../index.html"' "$f" || { echo "No back link to homepage: $f"; missing=1; }
+          done
+          exit $missing
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
