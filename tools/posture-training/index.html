@@ -152,6 +152,7 @@ body.touch .foot{flex:none;padding:6px 12px;gap:8px 14px;font-size:12.5px}
   <div class="sub tc">把手机或平板立在面前，<b>点一套课程即开始</b>。每个动作先给 8 秒就位时间，然后语音提示计时；做完自动倒计时 10 秒进入下一个。</div>
   <div class="sub kb">把电脑放在面前，选一套课程后按 <kbd>空格</kbd> 开始。每个动作会自动给 8 秒就位时间，然后语音提示计时，做完按 <kbd>→</kbd> 或 <kbd>Enter</kbd> 进入下一个（计时结束后按 <kbd>空格</kbd> 也可以）。</div>
   <div class="routines" id="routines"></div>
+  <div class="sub" style="margin:2px 0 10px"><button class="sndbtn" id="testSnd">🔊 测试声音</button> <span id="audioState"></span><span class="tc"> · 没声音时：检查音量键、蓝牙耳机，点一下这个按钮再试</span></div>
   <div class="keys tc">
     <b>手势：</b>点屏幕 = 暂停 / 继续 · <b>上滑</b> = 上一个动作 · <b>下滑</b> = 下一个动作 · 点<b>标题栏</b> = 回到目录 · 图示区左右滑动看其他角度 · 文字区上下滑动是滚动
     <div class="sub" style="margin-top:6px">离线使用：iPhone / iPad 在 Safari 点“分享 → 添加到主屏幕”；安卓在 Chrome 菜单点“安装应用 / 添加到主屏幕”。打开过一次后，所有内容（含语音）都缓存在本机，没有网络也能用。</div>
@@ -1042,50 +1043,89 @@ function render() {
 function go(d) { const n = idx + d; if (n < 0) return; if (n >= routine.list.length) { if (ph[pi] && ph[pi].kind !== 'done') say('今天的训练完成了'); toMenu(); return; } idx = n; load(); }
 
 /* ====================== 声音 ======================
- * 语音为预合成的 Qwen3-TTS 克隆女声（base64 内嵌在 voice-data 里）。
- * 用 Web Audio 播放：iOS 只要在第一次点击时解锁一次 AudioContext，之后计时中自动播报都能出声；
- * 解码未完成或失败时退回 <audio>，再不行用浏览器朗读。 */
-let actx = null, curSrc = null, curVo = null;
-const vbuf = {};
+ * 语音为预合成的 Qwen3-TTS 克隆女声（base64 内嵌在 voice-data 里），用 Web Audio 播放。
+ * iOS（尤其是“添加到主屏幕”后的独立 App 模式）要点：
+ *  1. 只有 touchend / click / keydown 等才算“用户手势”；触屏的 pointerdown 不算，在它里面创建或 resume 无效。
+ *  2. 必须在手势的同步调用栈里 resume，并立刻播一段极短的静音 buffer 才算真正解锁。
+ *  3. 切后台、锁屏、来电后 AudioContext 会变成 interrupted / suspended，resume() 往往无效，
+ *     这时直接关掉旧的、在下一次手势里新建一个（已解码的语音 AudioBuffer 可以跨 context 复用）。
+ *  4. navigator.audioSession.type = 'playback'（iOS 17+）要在创建 AudioContext 之前设置，静音拨片打开时也能出声。
+ *  5. 语音按需解码：计时中要播的那句还没解码就先解码它再播，不再退回到需要手势授权的 <audio> / 朗读。 */
+let actx = null, curSrc = null, curVo = null, audioRan = false, decoding = null;
+const vbuf = {}, vpending = {};
+const AC = window.AudioContext || window.webkitAudioContext;
+function setSession() { if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {} }
+function newCtx() {
+  if (actx) { try { actx.close(); } catch (e) {} }
+  setSession();
+  actx = new AC(); audioRan = false;
+  actx.onstatechange = () => { if (actx && actx.state === 'running') audioRan = true; showAudioState(); };
+}
+// 在用户手势里同步调用：确保 AudioContext 已创建并处于 running
 function unlockAudio() {
+  if (!AC) return;
   try {
-    if (!actx) {
-      // iOS 17+：按“媒体播放”处理，静音拨片打开时也能听到语音
-      if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      decodeVoices();
-    }
-    if (actx.state !== 'running') actx.resume();
+    // 曾经跑起来过、现在却不在 running（切后台 / 锁屏 / 来电后），直接重建最可靠
+    if (!actx || actx.state === 'closed' || (actx.state !== 'running' && audioRan)) newCtx();
+    else setSession();
+    if (actx.state !== 'running') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); }
+    // 播一段极短的静音，iOS 需要它才真正放行后续的自动播放
+    const sb = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource();
+    s.buffer = sb; s.connect(actx.destination); s.start(0);
+    if (actx.state === 'running') audioRan = true;
+    if (!decoding) decoding = decodeVoices();
   } catch (e) {}
+  showAudioState();
+}
+function decodeOne(k) {
+  if (vbuf[k]) return Promise.resolve(vbuf[k]);
+  if (vpending[k]) return vpending[k];
+  const url = window.VOICE && VOICE[k];
+  if (!url || !actx) return Promise.resolve(null);
+  const b64 = url.slice(url.indexOf(',') + 1), bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  // 同时兼容回调式（旧 Safari）和 Promise 式
+  vpending[k] = new Promise((ok, no) => { const r = actx.decodeAudioData(u8.buffer, ok, no); if (r && r.catch) r.catch(no); })
+    .then(buf => (vbuf[k] = buf), () => null).finally(() => { delete vpending[k]; showAudioState(); });
+  return vpending[k];
 }
 async function decodeVoices() {
   if (!window.VOICE) return;
-  for (const [k, url] of Object.entries(VOICE)) {
-    try {
-      const b64 = url.slice(url.indexOf(',') + 1), bin = atob(b64), u8 = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      vbuf[k] = await new Promise((ok, no) => actx.decodeAudioData(u8.buffer, ok, no));
-    } catch (e) {}
-  }
+  for (const k of Object.keys(VOICE)) await decodeOne(k);
+}
+// 不在手势里时也尽量把 context 拉回 running（iOS 有时允许，有时不允许；不允许就等下一次点击重建）
+function wake() {
+  if (actx && actx.state !== 'running' && actx.state !== 'closed') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); }
 }
 function beep(f, d) {
   if (!sound || !actx) return;
+  wake();
   try { const o = actx.createOscillator(), g = actx.createGain();
     o.frequency.value = f; g.gain.value = .35; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {}
 }
 function hush() {
+  sayId++;
   if (curSrc) { try { curSrc.stop(); } catch (e) {} curSrc = null; }
   if (curVo) { curVo.pause(); curVo = null; }
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
+let sayId = 0;
+function playBuf(buf) {
+  wake();
+  const src = actx.createBufferSource(), g = actx.createGain();
+  src.buffer = buf; g.gain.value = 1; src.connect(g); g.connect(actx.destination); src.start(); curSrc = src;
+}
 function say(t) {
   if (!sound) return;
   hush();
-  if (actx && vbuf[t]) {
-    const src = actx.createBufferSource(), g = actx.createGain();
-    src.buffer = vbuf[t]; g.gain.value = 1; src.connect(g); g.connect(actx.destination); src.start(); curSrc = src;
+  const id = sayId;
+  if (actx && window.VOICE && VOICE[t]) {
+    if (vbuf[t]) { try { playBuf(vbuf[t]); } catch (e) {} return; }
+    // 还没解码：先解码这一句再播（解码期间若又有新播报，就不再播这句旧的）
+    decodeOne(t).then(buf => { if (buf && id === sayId && sound) try { playBuf(buf); } catch (e) {} });
     return;
   }
+  // 没有 Web Audio 的旧浏览器才走这里
   const f = window.VOICE && VOICE[t];
   if (f) { const a = new Audio(f); curVo = a; a.play().catch(() => fallbackSay(t)); return; }
   fallbackSay(t);
@@ -1100,8 +1140,26 @@ function toggleSound() {
   sound = !sound; $('snd').textContent = sound ? '开' : '关'; $('sndBtn').textContent = '声音：' + (sound ? '开' : '关');
   if (!sound) hush();
 }
-// 任何一次点击 / 按键都顺便确保音频已解锁（iOS 从后台回来会挂起 AudioContext）
-['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, {capture: true, passive: true}));
+// 自检：点“测试声音”后响一声并念一句，同时显示音频状态
+function testSound() {
+  unlockAudio();
+  if (!sound) toggleSound();
+  beep(880, .15);
+  setTimeout(() => say('就位'), 250);
+}
+function showAudioState() {
+  const el = $('audioState'); if (!el) return;
+  const n = window.VOICE ? Object.keys(VOICE).length : 0, d = Object.keys(vbuf).length;
+  const mode = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? '主屏幕 App' : '浏览器';
+  el.textContent = !actx ? `（${mode}，音频未启动）`
+    : `（${mode} · 音频 ${actx.state === 'running' ? '正常' : actx.state} · 语音已就绪 ${d}/${n}` +
+      (navigator.audioSession ? ` · 会话 ${navigator.audioSession.type}` : '') + '）';
+}
+// 只用 iOS 认可的“用户手势”事件来解锁（capture：先于页面其他处理执行）
+['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, {capture: true, passive: true}));
+// 从后台回来时先试着恢复；不行的话下一次点屏幕会自动重建
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); showAudioState(); });
+addEventListener('pageshow', wake);
 
 /* ====================== 屏幕常亮（跟练时不锁屏） ====================== */
 let wakeLock = null, wantAwake = false;
@@ -1155,6 +1213,7 @@ $('zoom').addEventListener('click', () => $('zoom').classList.add('hidden'));
     if (Math.abs(dy) > 50 && Math.abs(dy) > 1.5 * Math.abs(dx)) go(dy < 0 ? -1 : 1);
   });
   $('sndBtn').addEventListener('click', toggleSound);
+  $('testSnd').addEventListener('click', testSound);
   $('figs').addEventListener('scroll', updDots, {passive: true});
 })();
 // 图示轮播的页码点
@@ -1171,6 +1230,7 @@ addEventListener('resize', () => { if (TOUCH) updDots(); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 buildMenu();
+showAudioState();
 </script>
 </body>
 </html>
