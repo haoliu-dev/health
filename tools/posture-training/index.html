@@ -184,7 +184,7 @@ body.touch .foot{flex:none;padding:6px 12px;gap:8px 14px;font-size:12.5px}
       <li>手臂、手指麻木或刺痛，或疼痛向手臂放射。</li>
       <li>头晕、恶心、视物模糊（尤其在颈部动作时）。</li>
       <li>关节出现尖锐的刺痛，或练完后疼痛持续超过一天且越来越重。</li>
-    </ul><div class="sub" style="margin-top:6px">本页仅作健康管理参考，不构成诊断或治疗方案。</div></div>
+    </ul><div class="sub" style="margin-top:6px">本页仅作健康管理参考，不构成诊断或治疗方案。<span id="appVer" style="float:right;color:#999"></span></div></div>
   </div>
 </div>
 
@@ -1337,7 +1337,15 @@ function updDots() {
 addEventListener('resize', () => { if (TOUCH) updDots(); });
 
 /* ====================== 离线缓存（PWA） ====================== */
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+// 页面版本号：与 sw.js 的 VERSION 保持一致，显示在目录页底部，方便确认手机上是不是最新版
+const APP_VERSION = 'posture-v8';
+$('appVer').textContent = '版本 ' + APP_VERSION.replace('posture-', '');
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // updateViaCache:'none'：检查 sw.js 更新时不走浏览器缓存；每次回到前台也检查一次
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
 
 buildMenu();
 showAudioState();
