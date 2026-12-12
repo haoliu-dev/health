@@ -1,0 +1,17 @@
+{
+  "name": "全身力量训练 · 跟练",
+  "short_name": "力量训练",
+  "description": "新手全身力量训练：居家 / 旅行两套，A/B 日交替；动作插图、语音要点、数数与组间休息计时，离线可用。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f4ef",
+  "theme_color": "#222222",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
