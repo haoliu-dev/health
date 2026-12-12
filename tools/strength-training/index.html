@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全身力量训练 · 向导</title>
+<meta name="theme-color" content="#222222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="力量训练">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e3e7ec;--a:#0c8599;--b:#e8590c;--ok:#2b8a3e;--bad:#e03131}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.hidden{display:none!important}
+a{color:#1864ab}
+.wrap{max-width:1040px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 40px}
+h1{font-size:24px;margin:6px 0 2px}
+.sub{color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin:12px 0 4px}
+.seg button{font:inherit;border:0;background:none;padding:8px 16px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+.day{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.day.next{border-color:var(--dc)}
+.day h2{margin:0;font-size:19px;color:var(--dc)}
+.day .tag{display:inline-block;font-size:12px;background:var(--dc);color:#fff;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:3px}
+.ex{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);cursor:pointer}
+.ex:first-of-type{border-top:0}
+.ex svg{flex:none;width:92px;height:66px;background:#fafbfc;border-radius:8px}
+.ex .nm{font-weight:650}
+.ex .ds{font-size:12.5px;color:var(--muted)}
+.ex .role{font-size:11.5px;color:#fff;background:#adb5bd;border-radius:4px;padding:0 5px;margin-right:4px}
+.exd{padding:2px 0 8px 0;font-size:13.5px}
+.exd ol,.exd ul{margin:4px 0;padding-left:20px}
+.exd .err li{color:var(--bad)}
+.exd .note{background:#fff9db;border-radius:8px;padding:4px 8px;margin-top:4px}
+.go{display:block;width:100%;font:inherit;font-size:17px;font-weight:700;border:0;border-radius:12px;padding:11px;margin-top:10px;color:#fff;background:var(--dc);cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.card h3{margin:2px 0 4px;font-size:15px}
+.card ul{margin:0;padding-left:18px}
+.card.warn h3{color:var(--bad)}
+.hist{font-size:13px;color:var(--muted)}
+/* 跟练 */
+#wo{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+#wo .in{max-width:1040px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.wtop{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.wtop .x{margin-left:auto;font:inherit;border:1px solid var(--line);background:#fff;border-radius:16px;padding:3px 12px;cursor:pointer}
+.wgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:6px}
+@media (max-width:760px){.wgrid{grid-template-columns:1fr}.wgrid>div:last-child{order:-1}.wname{font-size:21px}}
+.wname{font-size:24px;font-weight:750;margin:2px 0 0}
+.wdose{font-size:14px;color:var(--muted)}
+.fig{background:#fff;border:1px solid var(--line);border-radius:12px}
+.fig svg{display:block;width:100%;height:auto}
+.panel2{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.dots{display:flex;gap:6px;margin:4px 0 8px}
+.dots i{width:30px;height:8px;border-radius:4px;background:#dee2e6}
+.dots i.done{background:var(--ok)}.dots i.cur{background:var(--ink)}
+.big{font-size:20px;font-weight:700}
+.cd{font-size:64px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;font:inherit;font-size:19px;font-weight:700;border:0;border-radius:14px;padding:14px;margin-top:8px;background:var(--ink);color:#fff;cursor:pointer}
+.btn.lite{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:16px;padding:10px}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+.wt{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.wt input{flex:1;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.up{background:#ebfbee;color:var(--ok);border-radius:8px;padding:4px 8px;font-size:13.5px;margin:6px 0}
+.wcues ol{margin:4px 0;padding-left:20px}
+.wcues .err{color:var(--bad);font-size:13.5px}
+.kb{font-size:12px;color:var(--muted);margin-top:8px}
+kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;font-size:11px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="m_act" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#e8590c"/></marker>
+    <marker id="m_cue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1864ab"/></marker>
+    <marker id="m_ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#2b8a3e"/></marker>
+    <marker id="m_bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#e03131"/></marker>
+    <marker id="m_gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#888"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#b7ae9f" stroke-width="2"/></pattern>
+  </defs>
+</svg>
+
+<div class="wrap" id="home">
+  <div class="sub"><a href="../../index.html">← 工具列表</a></div>
+  <h1>全身力量训练 · 新手向导</h1>
+  <div class="sub">练一天、休一天，A 日 / B 日交替。每天 4 个动作：下肢 + 推 + 拉 + 核心。先把动作做对，再慢慢加重量。</div>
+  <div class="seg" id="scene">
+    <button data-s="home">🏠 居家（哑铃 · 弹力带 · 引体架）</button>
+    <button data-s="travel">🧳 旅行（只有弹力带）</button>
+  </div>
+  <div class="days" id="days"></div>
+  <div class="cards">
+    <div class="card"><h3>一周怎么安排</h3><ul>
+      <li><b>练一天、休一天</b>，A、B 交替：例如周一 A、周三 B、周五 A，下周一 B……</li>
+      <li>每次训练前<b>热身 5 分钟</b>：原地踏步或开合跳 2–3 分钟，再用很轻的重量把当天第一个动作做 1 组 8 次。</li>
+      <li><b>有氧</b>放在休息日，或力量训练之后做 20–30 分钟中等强度（能说话但唱不了歌）；不要在力量训练前做高强度有氧。</li>
+      <li><b>体态训练</b>：每日拉伸可以放在力量训练之后做；体态页“力量日（入门）”的 3 个动作可以放在休息日。</li>
+    </ul></div>
+    <div class="card"><h3>强度和加量</h3><ul>
+      <li><b>合适的重量：</b>每组最后 2 次有点吃力，但动作还标准——大约还能再做 2 次。</li>
+      <li><b>加量（双重进阶）：</b>所有组都做到次数上限（例如 3 组都做满 12 次），下次就加一点重量或换更紧的弹力带，次数回到 8 次重新往上加。</li>
+      <li>徒手动作做满上限后：放慢下放（3 秒）或换更难的变式。</li>
+      <li>前 2 周只求动作做对，宁可轻一点。</li>
+    </ul></div>
+    <div class="card warn"><h3>立即停止的信号</h3><ul>
+      <li>关节尖锐的刺痛（不是肌肉的酸胀）。</li>
+      <li>手臂或腿麻木、放射痛；胸痛、胸闷、头晕、异常气短。</li>
+      <li>练后疼痛持续超过两天且越来越重。</li>
+    </ul><div class="sub" style="margin-top:6px">本页仅作健康管理参考，不构成诊断或治疗方案；有慢性病、关节伤病或刚做过手术，请先咨询医生。</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>最近训练（只存在这台设备上）</h3><div class="hist" id="hist"></div></div>
+</div>
+
+<div id="wo" class="hidden"><div class="in">
+  <div class="wtop"><span id="wPos"></span><button class="x" id="wExit">✕ 结束</button></div>
+  <div class="wname" id="wName"></div>
+  <div class="wdose" id="wDose"></div>
+  <div class="wgrid">
+    <div>
+      <div class="fig" id="wFig"></div>
+      <div class="wcues panel2" style="margin-top:10px" id="wCues"></div>
+    </div>
+    <div>
+      <div class="panel2">
+        <div class="dots" id="wDots"></div>
+        <div id="wMain"></div>
+        <div class="wt"><span>重量 / 阻力</span><input id="wWt" placeholder="例如 2×10 kg、红色弹力带"></div>
+        <div id="wUp"></div>
+        <div class="row2"><button class="btn lite" id="wPrev">← 上一个动作</button><button class="btn lite" id="wNext">下一个动作 →</button></div>
+        <div class="kb" id="wKb"><kbd>空格</kbd> 完成一组 / 跳过休息 · <kbd>←</kbd><kbd>→</kbd> 切换动作 · <kbd>Esc</kbd> 结束</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+/* ====================== 绘图工具 ====================== */
+const R = Math.PI / 180, P = (x, y) => ({x, y});
+const at = (p, d, l) => P(p.x + l * Math.cos(d * R), p.y + l * Math.sin(d * R));
+const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) / R;
+const dst = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const pts = a => a.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+const C = {body:'#3b4252', far:'#9aa3b0', act:'#e8590c', cue:'#1864ab', ok:'#2b8a3e', bad:'#e03131', prop:'#a47148', band:'#f59f00', zone:'rgba(240,62,62,.30)', bz:'rgba(28,126,214,.25)'};
+const L = {tr:82, nk:8, hr:15, ua:46, fa:49, th:62, sh:58, ft:17};
+
+function seg(a, w, c, op = 1, dash = '') {
+  return `<polyline points="${pts(a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+}
+// 侧面头部：face = 脸朝向角度，crown = 头顶方向角度
+function head(c, r, face, crown, col = C.body, op = 1, dash = '') {
+  if (dash) return `<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" opacity="${op}"/>` +
+    `<polygon points="${pts([at(at(c, face, r - 1), crown, r * .22), at(at(c, face, r + r * .3), crown, -r * .05), at(at(c, face, r - 1), crown, -r * .22)])}" fill="none" stroke="${col}" stroke-dasharray="${dash}" opacity="${op}"/>`;
+  const n1 = at(at(c, face, r - 2), crown, r * .22), n2 = at(at(c, face, r - 2), crown, -r * .22), tip = at(at(c, face, r + r * .3), crown, -r * .05);
+  const eye = at(at(c, face, r * .5), crown, r * .3);
+  const chin = at(at(c, face, r * .78), crown, -r * .62);
+  return `<g opacity="${op}"><circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${col}"/><polygon points="${pts([n1, tip, n2])}" fill="${col}"/>` +
+    `<circle cx="${eye.x}" cy="${eye.y}" r="${Math.max(1.8, r * .1)}" fill="#fff"/><circle cx="${chin.x}" cy="${chin.y}" r="${Math.max(1.2, r * .06)}" fill="#fff" opacity=".7"/></g>`;
+}
+// 两段肢体逆运动学：从 a 到目标 b，sign 控制弯曲方向
+function ik(a, b, l1 = L.ua, l2 = L.fa, sign = 1) {
+  let d = Math.min(dst(a, b), l1 + l2 - .01);
+  const base = ang(a, b), cA = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) / R;
+  const el = at(a, base + sign * cA, l1);
+  return [a, el, at(el, ang(el, b), l2)];
+}
+// 侧面人体
+function fig(o) {
+  const col = o.col || C.body, far = o.far || C.far, op = o.op ?? 1, dash = o.dash || '';
+  const hip = o.hip, tf = o.tf || .6;
+  let mid = null, nb;
+  if (o.trunk2 != null) { mid = at(hip, o.trunk, L.tr * tf); nb = at(mid, o.trunk2, L.tr * (1 - tf)); }
+  else nb = o.neck || at(hip, o.trunk, L.tr);
+  const up = ang(mid || hip, nb);
+  const sh = at(nb, up + 180, 7);
+  const hc = o.headC || at(nb, o.nk ?? up, L.nk + L.hr);
+  const crown = o.crown ?? ang(nb, hc);
+  const face = o.face ?? crown + 90 * (o.side || 1);
+  const nt = at(hc, ang(hc, nb), L.hr * .8);
+  const limb = (b, a, ls) => { const r = [b]; let p = b; a.forEach((d, i) => { if (d == null) return; p = at(p, d, ls[i]); r.push(p); }); return r; };
+  const arm = (a, t, s) => t ? ik(sh, t, L.ua, L.fa, s ?? 1) : a ? limb(sh, a, [L.ua, L.fa]) : null;
+  const aN = arm(o.aN, o.aNt, o.aNs), aF = arm(o.aF, o.aFt, o.aFs);
+  const leg = (a, t, s) => t ? ik(hip, t, L.th, L.sh, s ?? 1) : a ? limb(hip, a, [L.th, L.sh, L.ft]) : null;
+  const lN = leg(o.lN, o.lNt, o.lNs), lF = leg(o.lF, o.lFt, o.lFs);
+  if (lN && o.lNt && o.footN != null) lN.push(at(lN[2], o.footN, L.ft));
+  if (lF && o.lFt && o.footF != null) lF.push(at(lF[2], o.footF, L.ft));
+  const fc = dash ? col : far;
+  let s = '';
+  if (aF) s += seg(aF, 8, fc, op, dash);
+  if (lF) s += seg(lF, 11, fc, op, dash);
+  s += seg(mid ? [hip, mid, nb] : [hip, nb], o.tw || 22, col, op, dash);
+  s += seg([nb, nt], 9, col, op, dash);
+  s += head(hc, L.hr, face, crown, col, op, dash);
+  if (lN) s += seg(lN, 11, col, op, dash);
+  if (aN) s += seg(aN, 8, col, op, dash);
+  return {s, hip, mid, nb, sh, hc, face, crown, aN, aF, lN, lF};
+}
+// 正面人体（面向观看者：人的右侧在画面左边）
+function figF(o) {
+  const col = o.col || C.body, op = o.op ?? 1, dash = o.dash || '';
+  const c = o.c, sw = o.sw || 30, tl = o.tl || 82, g = o.ground || 285;
+  const shR = P(c.x - sw, c.y + 7 + (o.upR || 0)), shL = P(c.x + sw, c.y + 7 + (o.upL || 0));
+  const hy = c.y + tl, hR = P(c.x - 15, hy), hL = P(c.x + 15, hy);
+  let s = '';
+  if (o.sit) {
+    const kR = P(c.x - 21, hy + 16), kL = P(c.x + 21, hy + 16);
+    s += seg([hR, kR, P(kR.x - 1, g)], 12, col, op, dash) + seg([hL, kL, P(kL.x + 1, g)], 12, col, op, dash);
+  } else if (o.legs !== false) {
+    s += seg([hR, P(c.x - 18, (hy + g) / 2), P(c.x - 19, g)], 12, col, op, dash) + seg([hL, P(c.x + 18, (hy + g) / 2), P(c.x + 19, g)], 12, col, op, dash);
+  }
+  const torso = [P(shR.x + 5, shR.y - 3), P(shL.x - 5, shL.y - 3), P(c.x + 20, hy), P(c.x - 20, hy)];
+  s += dash ? `<polygon points="${pts(torso)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" opacity="${op}"/>`
+            : `<polygon points="${pts(torso)}" fill="${col}" stroke="${col}" stroke-width="10" stroke-linejoin="round" opacity="${op}"/>`;
+  const tilt = o.tilt || 0, hc = at(c, -90 + tilt, 24);
+  s += seg([c, at(c, -90 + tilt * .5, 10)], 13, col, op, dash);
+  const a = tilt * R, loc = (x, y) => P(hc.x + x * Math.cos(a) - y * Math.sin(a), hc.y + x * Math.sin(a) + y * Math.cos(a));
+  const t = (o.turn || 0) * 7, n = (o.nod || 0) * 6;
+  if (dash) s += `<circle cx="${hc.x}" cy="${hc.y}" r="16" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" opacity="${op}"/>`;
+  else {
+    const e1 = loc(-5.5 + t, -2 + n), e2 = loc(5.5 + t, -2 + n), no = loc(t * 1.4, 4 + n), m1 = loc(-3.5 + t, 9 + n * .8), m2 = loc(3.5 + t, 9 + n * .8);
+    s += `<g opacity="${op}"><circle cx="${hc.x}" cy="${hc.y}" r="16" fill="${col}"/>` +
+      (Math.abs(o.turn || 0) < .8 ? `<circle cx="${e1.x}" cy="${e1.y}" r="2" fill="#fff"/>` : '') + `<circle cx="${e2.x}" cy="${e2.y}" r="2" fill="#fff"/>` +
+      `<circle cx="${no.x}" cy="${no.y}" r="1.6" fill="#fff"/><line x1="${m1.x}" y1="${m1.y}" x2="${m2.x}" y2="${m2.y}" stroke="#fff" stroke-width="1.6"/></g>`;
+  }
+  const arm = (sh, a, tg, sg) => tg ? ik(sh, tg, L.ua, L.fa, sg ?? 1) : a ? (() => { const p1 = at(sh, a[0], L.ua); return [sh, p1, at(p1, a[1], L.fa)]; })() : null;
+  const aR = arm(shR, o.aR, o.aRt, o.aRs), aL = arm(shL, o.aL, o.aLt, o.aLs);
+  if (aR) s += seg(aR, 9, col, op, dash);
+  if (aL) s += seg(aL, 9, o.aLc || col, op, dash);
+  return {s, shR, shL, hc, aR, aL, hy, c};
+}
+// 俯视人体（从上往下看；fwd = 头的方向；人的右侧 = fwd+90）
+function figT(o) {
+  const col = o.col || C.body, op = o.op ?? 1, dash = o.dash || '';
+  const f = o.fwd, c = o.c, sw = o.sw || 28;
+  const shR = at(c, f + 90, sw), shL = at(c, f - 90, sw), hip = at(c, f + 180, o.tl || 78);
+  const hR = at(hip, f + 90, 17), hL = at(hip, f - 90, 17);
+  let s = '';
+  if (o.legs) s += seg([hR, at(hR, f + 180, o.legs)], 13, col, op, dash) + seg([hL, at(hL, f + 180, o.legs)], 13, col, op, dash);
+  const torso = [shR, shL, hL, hR];
+  s += dash ? `<polygon points="${pts(torso)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" opacity="${op}"/>`
+            : `<polygon points="${pts(torso)}" fill="${col}" stroke="${col}" stroke-width="12" stroke-linejoin="round" opacity="${op}"/>`;
+  const hc = at(c, f, 18);
+  s += dash ? `<circle cx="${hc.x}" cy="${hc.y}" r="14" fill="none" stroke="${col}" stroke-dasharray="${dash}" stroke-width="2" opacity="${op}"/>`
+            : `<circle cx="${hc.x}" cy="${hc.y}" r="14" fill="${col}" opacity="${op}"/>`;
+  if (o.nose && !dash) s += `<polygon points="${pts([at(hc, o.noseDir ?? f, 18), at(hc, (o.noseDir ?? f) + 40, 13), at(hc, (o.noseDir ?? f) - 40, 13)])}" fill="${col}"/>`;
+  const arm = (sh, a) => { if (!a) return null; const p1 = at(sh, a[0], a[2] || L.ua); return [sh, p1, at(p1, a[1], a[3] || L.fa)]; };
+  const aR = arm(shR, o.aR), aL = arm(shL, o.aL);
+  if (aR) s += seg(aR, 9, col, op, dash);
+  if (aL) s += seg(aL, 9, o.aLc || col, op, dash);
+  return {s, shR, shL, hip, hc, aR, aL};
+}
+// 标注
+function tx(p, str, o = {}) {
+  const sz = o.s || 13, lines = String(str).split('\n');
+  return `<text class="mlabel" x="${p.x}" y="${p.y}" font-size="${sz}" fill="${o.c || '#222'}" text-anchor="${o.a || 'start'}" font-weight="${o.w || 500}">` +
+    lines.map((l, i) => `<tspan x="${p.x}" dy="${i ? sz * 1.25 : 0}">${l}</tspan>`).join('') + `</text>`;
+}
+const arrow = (a, b, k = 'act', w = 3, both = false, dash = '') =>
+  `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${C[k] || '#888'}" stroke-width="${w}" marker-end="url(#m_${k})" ${both ? `marker-start="url(#m_${k})"` : ''} ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+const carc = (a, c, b, k = 'act', w = 3, dash = '') =>
+  `<path d="M${a.x},${a.y}Q${c.x},${c.y} ${b.x},${b.y}" fill="none" stroke="${C[k] || '#888'}" stroke-width="${w}" marker-end="url(#m_${k})" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+const num = (n, p) => `<circle cx="${p.x}" cy="${p.y}" r="10" fill="${C.cue}"/><text x="${p.x}" y="${p.y + 4.5}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${n}</text>`;
+const okm = p => `<circle cx="${p.x}" cy="${p.y}" r="9" fill="${C.ok}"/><path d="M${p.x - 4},${p.y}L${p.x - 1},${p.y + 3.5}L${p.x + 4.5},${p.y - 3.5}" stroke="#fff" stroke-width="2.4" fill="none"/>`;
+const badm = p => `<circle cx="${p.x}" cy="${p.y}" r="9" fill="${C.bad}"/><path d="M${p.x - 3.5},${p.y - 3.5}L${p.x + 3.5},${p.y + 3.5}M${p.x + 3.5},${p.y - 3.5}L${p.x - 3.5},${p.y + 3.5}" stroke="#fff" stroke-width="2.4"/>`;
+const zone = (c, rx, ry, rot = 0, col = C.zone) => `<ellipse cx="${c.x}" cy="${c.y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${c.x} ${c.y})" fill="${col}" stroke="${col.replace('.30', '.8').replace('.25', '.8')}" stroke-dasharray="4 3"/>`;
+const dline = (a, b, c = '#888', w = 1.5) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${w}" stroke-dasharray="5 4"/>`;
+const floor = (y, x1 = 10, x2 = 410) => `<rect x="${x1}" y="${y}" width="${x2 - x1}" height="14" fill="url(#hatch)"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#8a7f6e" stroke-width="2.5"/>`;
+const wall = (x, y1 = 10, y2 = 290, side = 1) => `<rect x="${side > 0 ? x : x - 14}" y="${y1}" width="14" height="${y2 - y1}" fill="url(#hatch)"/><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#8a7f6e" stroke-width="2.5"/>`;
+const arcAng = (c, r, a1, a2, col = C.cue, label = '', lp = null) => {
+  const p1 = at(c, a1, r), p2 = at(c, a2, r), large = Math.abs(a2 - a1) > 180 ? 1 : 0, sw = a2 > a1 ? 1 : 0;
+  return `<path d="M${p1.x},${p1.y}A${r},${r} 0 ${large} ${sw} ${p2.x},${p2.y}" fill="none" stroke="${col}" stroke-width="2"/>` + (label ? tx(lp || at(c, (a1 + a2) / 2, r + 14), label, {c: col, s: 12.5, a: 'middle', w: 700}) : '');
+};
+const rightAngle = (c, a1, a2, s = 9, col = C.cue) => { const p1 = at(c, a1, s), p2 = at(c, a2, s), p3 = at(p1, a2, s); return `<polyline points="${pts([p1, p3, p2])}" fill="none" stroke="${col}" stroke-width="2"/>`; };
+const ball = (c, r = 6) => `<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="#c0eb75" stroke="#5c940d" stroke-width="1.5"/>`;
+const towel = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#a5d8ff" stroke="#4dabf7"/>`;
+const chair = (x1, x2, y, g = 285) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${C.prop}" stroke-width="7" stroke-linecap="round"/><line x1="${x1 + 6}" y1="${y}" x2="${x1 + 6}" y2="${g}" stroke="${C.prop}" stroke-width="5"/><line x1="${x2 - 6}" y1="${y}" x2="${x2 - 6}" y2="${g}" stroke="${C.prop}" stroke-width="5"/>`;
+
+/* ====================== 器械与示意图 ====================== */
+// 哑铃（侧面看：两片铃片 + 握把）
+const dbell = (c, rot = 0, s = 1) => `<g transform="translate(${c.x},${c.y}) rotate(${rot}) scale(${s})"><rect x="-11" y="-2.5" width="22" height="5" fill="#555"/><rect x="-14" y="-8" width="6" height="16" rx="2" fill="#333"/><rect x="8" y="-8" width="6" height="16" rx="2" fill="#333"/></g>`;
+const band = (a, b, dash = '') => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${C.band}" stroke-width="4" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+const G = 262;  // 地面
+const ghost = {dash:'4 4', col:'#9aa3b0'};
+
+// 深蹲（prop: 'db' 哑铃贴胸 / 'band' 弹力带踩脚下）
+function figSquat(prop) {
+  const ank = P(212, G - 2);
+  const up = fig(Object.assign({hip:P(202, G - 2 - 120), trunk:-90, side:1, lNt:ank, lNs:-1, footN:0, lFt:ank, lFs:-1, footF:0, aNt:P(222, 108), aNs:1}, ghost));
+  const dn = fig({hip:P(150, 196), trunk:-62, side:1, nk:-78, lNt:ank, lNs:-1, footN:0, lFt:ank, lFs:-1, footF:0, aNt:P(208, 140), aNs:1});
+  let s = floor(G) + up.s + dn.s;
+  if (prop === 'db') s += dbell(P(214, 140), 90, .9) + dbell(P(228, 106), 90, .8).replace('#333', '#aaa').replace('#333', '#aaa').replace('#555', '#bbb');
+  else s += band(P(ank.x + 6, G - 2), dn.aN[2]) + band(P(ank.x + 6, G - 2), up.aN[2], '4 4');
+  s += arrow(P(118, 150), P(118, 200), 'act', 3) + tx(P(30, 140), '臀部向后\n下坐', {s:13, c:C.act, w:700});
+  s += num(1, P(300, 80)) + tx(P(314, 84), prop === 'db' ? '哑铃贴胸' : '带子踩脚下\n手在肩前', {s:13});
+  s += num(2, P(300, 150)) + tx(P(314, 154), '膝盖朝脚尖\n大腿约平行', {s:13});
+  s += num(3, P(300, 220)) + tx(P(314, 224), '脚掌踩实\n站起', {s:13});
+  return s;
+}
+// 罗马尼亚硬拉
+function figRDL(prop) {
+  const ank = P(214, G - 2);
+  const up = fig(Object.assign({hip:P(208, G - 2 - 120), trunk:-90, side:1, lNt:ank, lNs:-1, footN:0, lFt:ank, lFs:-1, footF:0, aN:[90, 90]}, ghost));
+  const dn = fig({hip:P(176, 150), trunk:-14, side:1, lNt:ank, lNs:-1, footN:0, lFt:ank, lFs:-1, footF:0, aN:[90, 90]});
+  let s = floor(G) + up.s + dn.s;
+  if (prop === 'db') s += dbell(dn.aN[2], 0, .9);
+  else s += band(P(ank.x + 6, G - 2), dn.aN[2]);
+  s += arrow(P(170, 128), P(128, 128), 'act', 3) + tx(P(40, 110), '臀部向后推', {s:13, c:C.act, w:700});
+  s += dline(at(dn.hip, -14, -10), at(dn.hc, -14, 20), C.ok) + tx(P(250, 70), '背始终平直\n微收下巴', {s:13, c:C.ok, w:700});
+  s += zone(P(196, 200), 9, 22, -20) + tx(P(40, 210), '大腿后侧\n有拉伸感', {s:12.5, c:C.bad, w:700});
+  return s;
+}
+// 地板卧推（仰卧，头在左）
+function figFloorPress() {
+  const base = {hip:P(270, 247), trunk:180, headC:P(146, 238), crown:180, face:-90, lN:[-55, 62, 0], lF:[-55, 62, 0]};
+  const dn = fig(Object.assign({}, base, {aN:[8, -90]}, ghost));
+  const up = fig(Object.assign({}, base, {aN:[-90, -90]}));
+  let s = floor(G) + dn.s + up.s + dbell(up.aN[2], 0, .9) + dbell(dn.aN[2], 0, .8).replace(/#333|#555/g, '#aaa');
+  s += arrow(P(230, 150), P(230, 100), 'act', 3);
+  s += num(1, P(30, 150)) + tx(P(44, 154), '上臂与身体\n约 45°', {s:13});
+  s += num(2, P(260, 60)) + tx(P(274, 64), '推到手臂伸直\n哑铃在胸口正上方', {s:13});
+  s += num(3, P(260, 150)) + tx(P(274, 154), '上臂轻触地面\n停 1 秒再推', {s:13});
+  return s;
+}
+// 单臂哑铃划船
+function figRow() {
+  const hip = P(150, 150), body = {hip, trunk:-4, side:1, lNt:P(132, G - 2), lNs:1, footN:0, lFt:P(176, G - 2), lFs:1, footF:0, aFt:P(286, 202), aFs:1};
+  const dn = fig(Object.assign({}, body, {aN:[90, 90]}, ghost));
+  const up = fig(Object.assign({}, body, {aN:[-158, 92]}));
+  let s = floor(G) + chair(262, 340, 206, G) + dn.s + up.s + dbell(up.aN[2], 0, .9) + dbell(dn.aN[2], 0, .8).replace(/#333|#555/g, '#aaa');
+  s += arrow(P(196, 245), P(196, 195), 'act', 3) + tx(P(20, 40), '手肘贴身体\n拉向髋部', {s:13, c:C.act, w:700});
+  s += num(1, P(300, 50)) + tx(P(314, 54), '一手撑椅子\n背平直', {s:13});
+  s += num(2, P(300, 110)) + tx(P(314, 114), '先收肩胛骨\n再拉', {s:13});
+  return s;
+}
+// 死虫（仰卧，头在左）
+function figDeadbug() {
+  const base = {hip:P(262, 247), trunk:180, headC:P(138, 236), crown:180, face:-90};
+  const st = fig(Object.assign({}, base, {aN:[-90, -90], aF:[-90, -90], lN:[-90, 0, -90], lF:[-90, 0, -90]}, ghost));
+  const ex = fig(Object.assign({}, base, {aN:[-150, -165], aF:[-90, -90], lN:[-90, 0, -90], lF:[-12, -6, -80]}));
+  let s = floor(G) + st.s + ex.s;
+  s += arrow(P(150, 150), P(100, 190), 'act', 3) + arrow(P(330, 170), P(380, 220), 'act', 3);
+  s += tx(P(20, 120), '对侧手、脚\n慢慢伸远', {s:13, c:C.act, w:700});
+  s += num(1, P(250, 284)) + tx(P(264, 288), '腰贴住地面（肚脐往下压）', {s:13}) + okm(P(230, 252));
+  return s;
+}
+// 俯卧撑 / 平板支撑：身体一条线（头在左），ang = 从脚指向头的方向
+function lineBody(ang, feet, arms) {
+  const hip = at(feet, ang, L.th + L.sh);
+  return fig(Object.assign({hip, trunk:ang, side:-1, lN:[ang - 180, ang - 180, 90]}, arms));
+}
+function figPushup() {
+  const feet = P(352, G - 4);
+  const up = lineBody(207.6, feet, {aN:[90, 90]});
+  const hand = up.aN[2];
+  const dn = lineBody(196, feet, Object.assign({aNt:hand, aNs:1}, ghost));
+  let s = floor(G) + dn.s + up.s;
+  s += arrow(P(205, 110), P(205, 160), 'act', 3, true);
+  s += num(1, P(250, 70)) + tx(P(264, 74), '头到脚跟一条直线\n不塌腰', {s:13});
+  s += num(2, P(30, 190)) + tx(P(44, 194), '手肘与身体\n约 45°', {s:13});
+  s += tx(P(20, 290), '太难：手撑在床沿或桌边（越高越容易）', {s:12, c:'#666'});
+  return s;
+}
+function figPlank() {
+  const feet = P(352, G - 4);
+  const F = lineBody(193.9, feet, {aN:[90, 180]});
+  let s = floor(G) + F.s;
+  s += dline(at(feet, 193.9, -10), at(F.hc, 193.9, 22), C.ok) + okm(P(240, 168));
+  s += num(1, P(30, 150)) + tx(P(44, 154), '手肘在肩\n正下方', {s:13});
+  s += num(2, P(260, 120)) + tx(P(274, 124), '收紧腹部和臀部\n头到脚跟一条直线', {s:13});
+  return s;
+}
+// 引体向上（正面）
+function figPullup() {
+  const bar = 40;
+  let s = `<line x1="90" y1="${bar}" x2="330" y2="${bar}" stroke="#666" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="${bar}" x2="100" y2="${G}" stroke="#999" stroke-width="6"/><line x1="320" y1="${bar}" x2="320" y2="${G}" stroke="#999" stroke-width="6"/>` + floor(G, 60, 360);
+  const hR = P(168, bar + 2), hL = P(252, bar + 2);
+  const lo = figF(Object.assign({c:P(210, 104), tl:78, ground:104 + 78 + 70, aRt:hR, aRs:1, aLt:hL, aLs:-1}, ghost));
+  const hi = figF({c:P(210, 62), tl:78, ground:62 + 78 + 70, aRt:hR, aRs:1, aLt:hL, aLs:-1});
+  s += lo.s + hi.s;
+  s += arrow(P(360, 60), P(360, 140), 'act', 3) + tx(P(338, 160), '3–5 秒\n慢慢放下', {s:13, c:C.act, w:700});
+  s += num(1, P(40, 70)) + tx(P(24, 96), '正握\n略宽于肩', {s:13});
+  s += num(2, P(40, 150)) + tx(P(24, 176), '肩膀下沉\n不伸脖子', {s:13});
+  return s;
+}
+// 弹力带坐姿划船（坐地，面朝右）
+function figBandRow() {
+  const hip = P(150, G - 12);
+  const body = {hip, trunk:-90, side:1, lN:[0, 0, -90], lF:[0, 0, -90]};
+  const st = fig(Object.assign({}, body, {aN:[4, 4]}, ghost));
+  const en = fig(Object.assign({}, body, {aN:[112, -4]}));
+  const foot = P(hip.x + 122, G - 22);
+  let s = floor(G) + st.s + en.s + band(foot, en.aN[2]) + band(foot, st.aN[2], '4 4');
+  s += arrow(P(240, 120), P(180, 120), 'act', 3) + tx(P(250, 110), '手肘贴身体\n往后拉', {s:13, c:C.act, w:700});
+  s += num(1, P(310, 200)) + tx(P(324, 204), '带子绕过\n脚底', {s:13});
+  s += num(2, P(40, 70)) + tx(P(54, 74), '坐直，先收\n肩胛骨', {s:13});
+  return s;
+}
+// 弹力带过头推举（正面）
+function figBandPress() {
+  const c = P(210, 96);
+  const st = figF(Object.assign({c, ground:G, aR:[125, -80], aL:[55, -100]}, ghost));
+  const en = figF({c, ground:G, aR:[-100, -94], aL:[-80, -86]});
+  let s = floor(G) + st.s + en.s + band(P(c.x - 19, G - 2), en.aR[2]) + band(P(c.x + 19, G - 2), en.aL[2]);
+  s += arrow(P(118, 110), P(118, 50), 'act', 3);
+  s += num(1, P(300, 220)) + tx(P(314, 224), '双脚踩住带子', {s:13});
+  s += num(2, P(300, 120)) + tx(P(314, 124), '肋骨往下收\n不挺腰', {s:13});
+  s += num(3, P(300, 40)) + tx(P(314, 44), '推到头顶\n不耸肩', {s:13});
+  return s;
+}
+
+/* ====================== 动作库 ======================
+ * role: 下肢 / 推 / 拉 / 核心；reps: 次数范围（hold: 计时秒数）；rest: 组间休息秒数；per: 每侧 */
+const EX = {
+  gobletSquat:{name:'高脚杯深蹲', role:'下肢', equip:'哑铃', sets:3, reps:'8–12', top:12, rest:90, fig:() => figSquat('db'),
+    cues:['双手捧住一只哑铃贴在胸前，双脚略宽于肩，脚尖稍朝外。', '收紧腹部，<b>臀部向后下坐</b>，膝盖朝脚尖方向，蹲到大腿约与地面平行（做不到就蹲到舒适深度）。', '脚掌踩实，呼气站起；全程背挺直、微收下巴。'],
+    errs:['膝盖向内扣。', '弯腰驼背、脚跟离地。']},
+  bandSquat:{name:'弹力带深蹲', role:'下肢', equip:'弹力带', sets:3, reps:'10–15', top:15, rest:90, fig:() => figSquat('band'),
+    cues:['双脚踩住弹力带中段，与肩同宽，双手握带头拉到肩前。', '<b>臀部向后下坐</b>，膝盖朝脚尖方向，蹲到舒适深度。', '脚掌踩实站起，站直时张力最大；全程背挺直。'],
+    errs:['膝盖向内扣。', '弯腰驼背、脚跟离地。'],
+    note:'太轻：把带子对折或踩得更宽；也可以改做徒手保加利亚分腿蹲（后脚放在床沿）。'},
+  dbRDL:{name:'哑铃罗马尼亚硬拉', role:'下肢', equip:'哑铃', sets:3, reps:'8–12', top:12, rest:90, fig:() => figRDL('db'),
+    cues:['双手持哑铃放在大腿前，双脚与髋同宽，膝盖微屈。', '<b>臀部向后推</b>、上身前倾，哑铃贴着大腿滑到膝盖下方，背始终平直。', '大腿后侧有拉伸感时，臀部发力把髋向前推回站直。'],
+    errs:['弯腰驼背、用腰拉起。', '膝盖弯太多，变成深蹲。']},
+  bandRDL:{name:'弹力带罗马尼亚硬拉', role:'下肢', equip:'弹力带', sets:3, reps:'10–15', top:15, rest:90, fig:() => figRDL('band'),
+    cues:['双脚踩住弹力带，双手握带垂在大腿前，膝盖微屈。', '<b>臀部向后推</b>、上身前倾，背始终平直。', '臀部发力把髋向前推回站直，站直时夹紧臀部。'],
+    errs:['弯腰驼背、用腰拉起。', '膝盖弯太多，变成深蹲。']},
+  floorPress:{name:'哑铃地板卧推', role:'推', equip:'哑铃', sets:3, reps:'8–12', top:12, rest:90, fig:figFloorPress,
+    cues:['仰卧屈膝，双手各持哑铃，<b>上臂与身体约 45°</b>，肘部轻放在地面。', '呼气推起到手臂伸直，哑铃在胸口正上方。', '慢慢放到上臂轻触地面，停 1 秒再推；肩膀始终下沉。'],
+    errs:['手肘张成 90°（肩前压力大）。', '手肘砸地借力反弹。']},
+  pushup:{name:'俯卧撑', role:'推', equip:'徒手', sets:3, reps:'6–12', top:12, rest:90, fig:figPushup,
+    cues:['双手略宽于肩，<b>头到脚跟成一条直线</b>。', '屈肘下放到胸口离地约一拳，手肘与身体约 45°。', '推起时不塌腰、不耸肩。'],
+    errs:['塌腰或撅臀。', '手肘向两侧张开成 90°。'],
+    note:'做不到 6 次：手撑在床沿或桌边（越高越容易）。能做满 12 次：放慢下放到 3 秒，或把脚垫高。'},
+  bandPress:{name:'弹力带过头推举', role:'推', equip:'弹力带', sets:3, reps:'10–15', top:15, rest:90, fig:figBandPress,
+    cues:['双脚踩住弹力带，双手握带拉到肩前，掌心朝前。', '收紧腹部、<b>肋骨往下收</b>，把手推到头顶。', '慢慢放回肩前；全程不挺腰、不耸肩。'],
+    errs:['挺腰后仰。', '耸肩、脖子往前伸。'],
+    note:'举过头时肩膀疼，就改做俯卧撑。'},
+  dbRow:{name:'单臂哑铃划船', role:'拉', equip:'哑铃', sets:3, reps:'8–12', top:12, rest:90, per:true, fig:figRow,
+    cues:['一手撑在椅子或床沿上，双脚前后站稳，背平直。', '<b>先把肩胛骨往后收</b>，再把手肘贴着身体向髋部方向拉。', '拉到哑铃靠近腰侧，停 1 秒，慢慢放下。每组先做完一侧再换另一侧。'],
+    errs:['身体扭转借力。', '耸肩、只用手臂硬拽。']},
+  bandRow:{name:'弹力带坐姿划船', role:'拉', equip:'弹力带', sets:3, reps:'10–15', top:15, rest:90, fig:figBandRow,
+    cues:['坐在地上双腿伸直，弹力带绕过脚底，双手握住。', '坐直，<b>先把肩胛骨往后下收</b>，再把手肘贴着身体往后拉。', '拉到手在腰侧，停 1 秒，慢慢放回。'],
+    errs:['身体后仰借力。', '耸肩。']},
+  pullup:{name:'引体向上（离心）', role:'拉', equip:'引体架', sets:3, reps:'3–5', top:5, rest:120, fig:figPullup,
+    cues:['踩椅子或跳起，让下巴到杠上方，双手正握略宽于肩。', '肩膀下沉、收紧腹部，用 <b>3–5 秒慢慢放</b>到手臂伸直。', '落地后重新上去。'],
+    errs:['一下子掉下来（没控制住）。', '耸肩、伸脖子够杠。'],
+    note:'能连续拉起 1–2 次后：先拉起再慢放。也可以把弹力带挂在杠上、脚踩住，帮助完整拉起。'},
+  deadbug:{name:'死虫', role:'核心', equip:'徒手', sets:3, reps:'6–8', top:8, rest:60, per:true, fig:figDeadbug,
+    cues:['仰卧，双臂伸向天花板，髋、膝弯 90° 抬起。', '<b>腰贴住地面</b>，呼气时对侧手、脚慢慢伸远。', '只伸到腰不离地的范围，收回后换另一侧。'],
+    errs:['腰拱起离地。', '憋气、动作太快。']},
+  plank:{name:'平板支撑', role:'核心', equip:'徒手', sets:3, hold:30, reps:'20–40 秒', rest:60, fig:figPlank,
+    cues:['前臂撑地，<b>手肘在肩正下方</b>，脚尖着地。', '收紧腹部和臀部，头到脚跟成一条直线。', '正常呼吸，身体开始塌下就停。'],
+    errs:['塌腰或撅臀。', '憋气。'],
+    note:'能稳定撑满 40 秒后，再把每组时间加到 45–60 秒。'},
+};
+const PLAN = {
+  home:{name:'居家', A:['gobletSquat', 'floorPress', 'dbRow', 'deadbug'], B:['dbRDL', 'pushup', 'pullup', 'plank']},
+  travel:{name:'旅行', A:['bandSquat', 'pushup', 'bandRow', 'deadbug'], B:['bandRDL', 'bandPress', 'bandRow', 'plank']},
+};
+const DAYC = {A:'var(--a)', B:'var(--b)'};
+const svgOf = (f, cls = '') => `<svg viewBox="0 0 420 300" ${cls}>${f()}</svg>`;
+const doseOf = e => `${e.sets} 组 × ${e.hold ? e.reps : e.reps + ' 次'}${e.per ? '（每侧）' : ''} · 歇 ${e.rest} 秒`;
+
+/* ====================== 本机存储 ====================== */
+const S = {
+  get(k, d) { try { const v = localStorage.getItem('st.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('st.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+let scene = S.get('scene', 'home');
+
+/* ====================== 首页 ====================== */
+const $ = id => document.getElementById(id);
+function buildHome() {
+  document.querySelectorAll('#scene button').forEach(b => b.classList.toggle('on', b.dataset.s === scene));
+  const next = S.get('next', 'A'), plan = PLAN[scene];
+  $('days').innerHTML = ['A', 'B'].map(d => {
+    const list = plan[d].map(id => EX[id]);
+    const mins = Math.round(list.reduce((a, e) => a + e.sets * ((e.hold || 45) * (e.per ? 2 : 1) + e.rest), 0) / 60) + 5;
+    return `<div class="day ${d === next ? 'next' : ''}" style="--dc:${DAYC[d]}">
+      <h2>${d} 日${d === next ? '<span class="tag">下一次</span>' : ''}</h2>
+      <div class="sub">${plan.name} · ${list.length} 个动作 · 约 ${mins} 分钟（含热身）</div>
+      ${plan[d].map(id => { const e = EX[id]; return `<div class="ex" data-id="${id}">${svgOf(e.fig)}<div><div class="nm"><span class="role">${e.role}</span>${e.name}</div><div class="ds">${doseOf(e)}</div></div></div><div class="exd hidden" id="d_${d}_${id}"></div>`; }).join('')}
+      <button class="go" data-d="${d}">开始 ${d} 日</button></div>`;
+  }).join('');
+  document.querySelectorAll('.ex').forEach(el => el.addEventListener('click', () => {
+    const d = el.nextElementSibling, e = EX[el.dataset.id];
+    if (d.classList.toggle('hidden')) return;
+    d.innerHTML = `<ol>${e.cues.map(c => `<li>${c}</li>`).join('')}</ol><ul class="err">${e.errs.map(c => `<li>✗ ${c}</li>`).join('')}</ul>${e.note ? `<div class="note">${e.note}</div>` : ''}`;
+  }));
+  document.querySelectorAll('.go').forEach(b => b.addEventListener('click', () => startWO(b.dataset.d)));
+  const h = S.get('log', []);
+  $('hist').innerHTML = h.length ? h.slice(-8).reverse().map(r => `${r.date} · ${PLAN[r.scene].name} · ${r.day} 日`).join('<br>') : '还没有记录。完成一次训练后会显示在这里。';
+}
+document.querySelectorAll('#scene button').forEach(b => b.addEventListener('click', () => { scene = b.dataset.s; S.set('scene', scene); buildHome(); }));
+
+/* ====================== 跟练 ====================== */
+let W = null;  // {day, list, ei, set, mode:'work'|'hold'|'rest'|'ask'|'done', left, tick}
+function startWO(day) {
+  unlockAudio();
+  W = {day, list:PLAN[scene][day], ei:0, set:0, mode:'work', left:0, sets:{}};
+  $('home').classList.add('hidden'); $('wo').classList.remove('hidden'); window.scrollTo(0, 0);
+  keepAwake(true); loadEx();
+}
+function exitWO() {
+  clearInterval(W && W.tick); W = null; keepAwake(false);
+  $('wo').classList.add('hidden'); $('home').classList.remove('hidden'); buildHome();
+}
+function loadEx() {
+  const id = W.list[W.ei], e = EX[id];
+  W.set = W.sets[id] || 0; W.mode = W.set >= e.sets ? 'ask' : 'work'; clearInterval(W.tick);
+  $('wPos').textContent = `${PLAN[scene].name} · ${W.day} 日 · 动作 ${W.ei + 1} / ${W.list.length}`;
+  $('wName').textContent = e.name;
+  $('wDose').textContent = `${e.role} · ${e.equip} · ${doseOf(e)}`;
+  $('wFig').innerHTML = svgOf(e.fig);
+  $('wCues').innerHTML = `<b>动作要点</b><ol>${e.cues.map(c => `<li>${c}</li>`).join('')}</ol><div class="err">常见错误：${e.errs.join(' ')}</div>${e.note ? `<div class="sub" style="margin-top:4px">${e.note}</div>` : ''}`;
+  $('wWt').value = S.get('w.' + id, '');
+  $('wUp').innerHTML = S.get('up.' + id, false) ? `<div class="up">⬆ 上次每组都做满了：这次可以加一点重量 / 换更紧的弹力带，次数回到下限。</div>` : '';
+  $('wPrev').disabled = W.ei === 0;
+  $('wNext').textContent = W.ei === W.list.length - 1 ? '结束训练 ✓' : '下一个动作 →';
+  renderW();
+}
+function renderW() {
+  const id = W.list[W.ei], e = EX[id];
+  $('wDots').innerHTML = Array.from({length:e.sets}, (_, i) => `<i class="${i < W.set ? 'done' : i === W.set && W.mode !== 'ask' ? 'cur' : ''}"></i>`).join('');
+  const target = e.hold ? `保持 ${e.hold} 秒` : `目标 ${e.reps} 次${e.per ? '（每侧）' : ''}`;
+  let h = '';
+  if (W.mode === 'work') h = `<div class="big">第 ${W.set + 1} / ${e.sets} 组 · ${target}</div>` +
+    (e.hold ? `<button class="btn" id="wAct">▶ 开始计时 ${e.hold} 秒</button>` : `<button class="btn" id="wAct">✓ 完成这一组</button>`);
+  else if (W.mode === 'hold') h = `<div class="big">第 ${W.set + 1} / ${e.sets} 组 · 保持住</div><div class="cd">${Math.ceil(W.left)}</div><button class="btn lite" id="wAct">提前结束这一组</button>`;
+  else if (W.mode === 'rest') h = `<div class="big">组间休息 · 下一组：第 ${W.set + 1} / ${e.sets} 组</div><div class="cd">${Math.ceil(W.left)}</div><button class="btn lite" id="wAct">跳过休息 →</button>`;
+  else if (W.mode === 'ask') h = `<div class="big">${e.name} 完成 ✓</div><div style="margin:6px 0">这几组都做到上限（${e.hold ? '撑满 40 秒' : e.top + ' 次'}）、动作也标准吗？</div>
+    <div class="row2"><button class="btn" id="wYes">是，下次加量</button><button class="btn lite" id="wNo">还没有</button></div>`;
+  else if (W.mode === 'done') h = `<div class="big">🎉 今天的训练完成了</div><div style="margin:6px 0">已记录。明天休息（可以做有氧或体态拉伸），下次是 <b>${W.day === 'A' ? 'B' : 'A'} 日</b>。</div><button class="btn" id="wAct">回到首页</button>`;
+  $('wMain').innerHTML = h;
+  const a = $('wAct'); if (a) a.addEventListener('click', primary);
+  if ($('wYes')) { $('wYes').addEventListener('click', () => answer(true)); $('wNo').addEventListener('click', () => answer(false)); }
+}
+// 主按钮（也对应空格键）
+function primary() {
+  if (!W) return;
+  const id = W.list[W.ei], e = EX[id];
+  if (W.mode === 'work') {
+    if (e.hold) { W.mode = 'hold'; countdown(e.hold, finishSet); }
+    else finishSet();
+  } else if (W.mode === 'hold') finishSet();
+  else if (W.mode === 'rest') { clearInterval(W.tick); W.mode = 'work'; renderW(); }
+  else if (W.mode === 'done') exitWO();
+  else if (W.mode === 'ask') answer(false);
+}
+function finishSet() {
+  clearInterval(W.tick);
+  const id = W.list[W.ei], e = EX[id];
+  W.set++; W.sets[id] = W.set;
+  if (W.set >= e.sets) { beep(880, .15); W.mode = 'ask'; renderW(); return; }
+  W.mode = 'rest'; countdown(e.rest, () => { W.mode = 'work'; beep(988, .35); vibrate([200, 80, 200]); renderW(); });
+}
+function countdown(sec, done) {
+  clearInterval(W.tick);
+  const end = performance.now() + sec * 1000; let last = -1;
+  W.left = sec; renderW();
+  W.tick = setInterval(() => {
+    W.left = Math.max(0, (end - performance.now()) / 1000);
+    const s = Math.ceil(W.left);
+    if (s !== last) { last = s; if (s <= 3 && s >= 1) beep(660, .08); const c = document.querySelector('#wMain .cd'); if (c) c.textContent = s; }
+    if (W.left <= 0) { clearInterval(W.tick); done(); }
+  }, 100);
+}
+function answer(full) {
+  const id = W.list[W.ei];
+  S.set('up.' + id, full);
+  moveEx(1);
+}
+function moveEx(d) {
+  if (!W) return;
+  S.set('w.' + W.list[W.ei], $('wWt').value.trim());
+  const n = W.ei + d;
+  if (n < 0) return;
+  if (n >= W.list.length) { finishWO(); return; }
+  W.ei = n; loadEx(); window.scrollTo(0, 0);
+}
+function finishWO() {
+  clearInterval(W.tick);
+  const t = new Date(), date = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const log = S.get('log', []); log.push({date, scene, day:W.day}); S.set('log', log.slice(-60));
+  S.set('next', W.day === 'A' ? 'B' : 'A');
+  W.mode = 'done'; beep(880, .15); setTimeout(() => beep(1175, .25), 180); renderW();
+}
+$('wExit').addEventListener('click', () => { if (W && W.mode !== 'done') S.set('w.' + W.list[W.ei], $('wWt').value.trim()); exitWO(); });
+$('wPrev').addEventListener('click', () => moveEx(-1));
+$('wNext').addEventListener('click', () => moveEx(1));
+$('wWt').addEventListener('change', () => W && S.set('w.' + W.list[W.ei], $('wWt').value.trim()));
+document.addEventListener('keydown', e => {
+  if (!W || e.target.tagName === 'INPUT') return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); primary(); }
+  else if (e.key === 'ArrowRight') moveEx(1);
+  else if (e.key === 'ArrowLeft') moveEx(-1);
+  else if (e.key === 'Escape') $('wExit').click();
+});
+// 触屏：上滑下一个动作，下滑上一个（与体态跟练页一致）
+(() => {
+  let sx = null, sy = 0;
+  $('wo').addEventListener('touchstart', e => { if (e.touches.length > 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  $('wo').addEventListener('touchend', e => {
+    if (sx === null || e.target.tagName === 'INPUT') return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+    const wo = $('wo'), atTop = wo.scrollTop <= 2, atEnd = wo.scrollTop + wo.clientHeight >= wo.scrollHeight - 2;
+    // 页面可滚动时，只有滚到底再上滑 / 滚到顶再下滑才切换动作
+    if (Math.abs(dy) > 70 && Math.abs(dy) > 1.5 * Math.abs(dx) && ((dy < 0 && atEnd) || (dy > 0 && atTop))) moveEx(dy < 0 ? 1 : -1);
+  });
+})();
+if (matchMedia('(pointer: coarse)').matches) $('wKb').textContent = '在页面最底部上滑 = 下一个动作；在最顶部下滑 = 上一个动作';
+
+/* ====================== 声音（提示音）======================
+ * iOS 只有 touchend / click / keydown 算用户手势；要在手势里解锁 AudioContext 并播一段静音。
+ * 切后台后 AudioContext 可能卡在 interrupted / suspended，这时在下一次点击时重建。 */
+let actx = null, audioRan = false;
+const AC = window.AudioContext || window.webkitAudioContext;
+function unlockAudio() {
+  if (!AC) return;
+  try {
+    if (!actx || actx.state === 'closed' || (actx.state !== 'running' && audioRan)) {
+      if (actx) try { actx.close(); } catch (e) {}
+      if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
+      actx = new AC(); audioRan = false;
+      actx.onstatechange = () => { if (actx && actx.state === 'running') audioRan = true; };
+    }
+    if (actx.state !== 'running') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); }
+    const b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0);
+  } catch (e) {}
+}
+['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, {capture:true, passive:true}));
+function beep(f, d) {
+  if (!actx) return;
+  try {
+    if (actx.state !== 'running') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.value = .4; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (e) {}
+}
+const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* ====================== 屏幕常亮 ====================== */
+let wakeLock = null, wantAwake = false;
+async function keepAwake(on) {
+  wantAwake = on;
+  try {
+    if (on && 'wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wantAwake) keepAwake(true); });
+
+buildHome();
+</script>
+</body>
+</html>
