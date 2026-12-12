@@ -1,7 +1,7 @@
 // 离线缓存：首次打开即把全部资源（页面、内嵌语音、图标）存进本机。
 // 之后一律先用缓存（没网也能开），有网时在后台更新缓存，下次打开即是新版本。
 // 修改了缓存清单时把 VERSION 加一。
-const VERSION = 'posture-v6';
+const VERSION = 'posture-v7';
 const ASSETS = [
   './',
   './index.html',
